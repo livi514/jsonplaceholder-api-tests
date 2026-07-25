@@ -11,8 +11,10 @@ def test_get_list_of_posts():
     response = requests.get(f"{BASE_URL}/posts")
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     posts = response.json()
     assert len(posts) == 100, f"Expected 100 posts but got {len(posts)}"
+
     for i, post in enumerate(posts, start=1):
         assert post["id"] == i, f"Expected id == {i}, but got {post['id']}"
         assert isinstance(post["userId"], int) and post["userId"] in range(1, 11)
@@ -25,35 +27,43 @@ def test_get_post():
     response = requests.get(f"{BASE_URL}/posts/1")
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
+
     assert post["userId"] == 1
     assert post["id"] == 1
-    assert (
-        post["title"]
-        == "sunt aut facere repellat provident occaecati excepturi optio reprehenderit"
+
+    expected_title = (
+        "sunt aut facere repellat provident occaecati excepturi optio reprehenderit"
     )
-    assert (
-        post["body"]
-        == "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
+    assert post["title"] == expected_title
+
+    expected_body = (
+        "quia et suscipit\n"
+        "suscipit recusandae consequuntur expedita et cum\n"
+        "reprehenderit molestiae ut ut quas totam\n"
+        "nostrum rerum est autem sunt rem eveniet architecto"
     )
+    assert post["body"] == expected_body
 
 
 def test_get_non_existent_post():
-    """Negative test: requesting a post that doesn't exist should return 404 and an empty body."""
+    """Negative test: requesting a post that doesn't exist should return 404."""
     response = requests.get(f"{BASE_URL}/posts/999")
     assert response.status_code == 404, f"Expected 404 but got {response.status_code}"
     assert response.json() == {}
 
 
 def test_get_posts_by_user():
-    """Test retrieving posts for a specific user via the nested URL (/users/{id}/posts).
-    Every post in the response should belong to user 1."""
+    """Test retrieving posts for a specific user via /users/{id}/posts."""
     response = requests.get(f"{BASE_URL}/users/1/posts")
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     posts = response.json()
     assert len(posts) == 10, f"Expected 10 posts but got {len(posts)}"
-    for i, post in enumerate(posts, start=1):
+
+    for post in posts:
         assert post["userId"] == 1, f"Expected userId == 1, but got {post['userId']}"
         assert isinstance(post["id"], int)
         assert isinstance(post["title"], str)
@@ -61,14 +71,14 @@ def test_get_posts_by_user():
 
 
 def test_get_posts_by_user_id():
-    """Test retrieving posts for a specific user via query parameter (/posts?userId=1).
-    This is an alternative approach to test_get_posts_by_user — same result, different URL pattern.
-    """
+    """Test retrieving posts via /posts?userId=1."""
     response = requests.get(f"{BASE_URL}/posts?userId=1")
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
+
     posts = response.json()
     assert len(posts) == 10, f"Expected 10 posts but got {len(posts)}"
-    for i, post in enumerate(posts, start=1):
+
+    for post in posts:
         assert post["userId"] == 1, f"Expected userId == 1, but got {post['userId']}"
         assert isinstance(post["id"], int)
         assert isinstance(post["title"], str)
@@ -76,10 +86,7 @@ def test_get_posts_by_user_id():
 
 
 def test_get_posts_by_user_invalid_id():
-    """Negative test: querying posts for a non-existent userId.
-    JSONPlaceholder returns 200 with an empty list for a non-existent userId.
-    This is valid REST design — the query succeeded but found no matching results.
-    A 404 would only be appropriate if the endpoint itself didn't exist."""
+    """Negative test: non-existent userId returns 200 with empty list."""
     response = requests.get(f"{BASE_URL}/posts?userId=999")
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert response.json() == [], "Expected empty list for non-existent userId"
@@ -89,92 +96,90 @@ def test_get_posts_by_user_invalid_id():
 
 
 def test_create_post():
-    """Test that a new post can be created and the response echoes back the correct data."""
+    """Test that a new post can be created."""
     url = f"{BASE_URL}/posts"
     data = {"userId": 1, "title": "Example title", "body": "Example body"}
+
     response = requests.post(url, json=data)
     assert response.status_code == 201, f"Expected 201 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
+
     assert post["id"] == 101
     assert post["userId"] == 1
-    assert (
-        post["title"] == "Example title"
-    ), f"Expected 'Example title', but got {post['title']}"
-    assert (
-        post["body"] == "Example body"
-    ), f"Expected 'Example body', but got {post['body']}"
+    assert post["title"] == "Example title"
+    assert post["body"] == "Example body"
 
 
 @pytest.mark.skip(
-    reason="JSONPlaceholder does not validate input — POSTing with missing fields returns 201 instead of 400. On a real API, this should return 400 Bad Request."
+    reason=(
+        "JSONPlaceholder does not validate input — POSTing with missing fields "
+        "returns 201 instead of 400."
+    )
 )
 def test_create_post_with_missing_fields():
     pass
 
 
 @pytest.mark.skip(
-    reason="JSONPlaceholder does not validate data types — POSTing with incorrect types returns 201 instead of 400. On a real API, this should return 400 Bad Request."
+    reason=(
+        "JSONPlaceholder does not validate data types — POSTing incorrect types "
+        "returns 201 instead of 400."
+    )
 )
 def test_create_post_with_incorrect_data_types():
     pass
 
 
 def test_create_post_by_user():
-    """Test creating a post via the nested user URL (/users/{id}/posts).
-    Note: userId is returned as a string when posting via this endpoint — this is a JSONPlaceholder quirk.
-    """
+    """Test creating a post via /users/{id}/posts."""
     url = f"{BASE_URL}/users/1/posts"
     data = {"title": "User 1's post", "body": "New post by user 1"}
+
     response = requests.post(url, json=data)
     assert response.status_code == 201, f"Expected 201 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
+
     assert post["id"] == 101
-    # userId is returned as a string when posting via /users/{id}/posts
     assert int(post["userId"]) == 1
-    assert (
-        post["title"] == "User 1's post"
-    ), f"Expected 'User 1's post', but got {post['title']}"
-    assert (
-        post["body"] == "New post by user 1"
-    ), f"Expected 'New post by user 1', but got {post['body']}"
+    assert post["title"] == "User 1's post"
+    assert post["body"] == "New post by user 1"
 
 
 def test_create_post_by_non_existent_user():
-    """Negative test: creating a post via /users/{id}/posts where the user doesn't exist.
-    JSONPlaceholder allows this and returns 201 — on a real API this should return 404
-    since the parent user resource doesn't exist."""
+    """Negative test: creating a post via /users/{id}/posts where user doesn't exist."""
     url = f"{BASE_URL}/users/999/posts"
     data = {"title": "User 999's post", "body": "New post by user 999"}
+
     response = requests.post(url, json=data)
     assert response.status_code == 201, f"Expected 201 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
+
     assert post["id"] == 101
-    # userId is returned as a string when posting via /users/{id}/posts
     assert int(post["userId"]) == 999
-    assert (
-        post["title"] == "User 999's post"
-    ), f"Expected 'User 999's post', but got {post['title']}"
-    assert (
-        post["body"] == "New post by user 999"
-    ), f"Expected 'New post by user 999', but got {post['body']}"
+    assert post["title"] == "User 999's post"
+    assert post["body"] == "New post by user 999"
 
 
 # PUT tests
 
 
 def test_put_replaces_post():
-    """Test that PUT replaces all fields of an existing post.
-    The full resource must be sent in the request body — partial updates are not supported by PUT.
-    """
+    """Test that PUT replaces all fields of an existing post."""
     url = f"{BASE_URL}/posts/1"
     data = {"userId": 1, "title": "New title", "body": "New body"}
+
     response = requests.put(url, json=data)
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
+
     assert int(post["userId"]) == 1
     assert post["id"] == 1
     assert post["title"] == "New title"
@@ -182,27 +187,25 @@ def test_put_replaces_post():
 
 
 def test_put_non_existent_post():
-    """Negative test: PUTting to a non-existent post.
-    According to the REST spec, PUT to a non-existent resource should either
-    create it (201) or return 404. JSONPlaceholder returns 500, which indicates
-    the server does not handle this case gracefully — this would be a bug on a real API.
-    """
+    """Negative test: PUT to non-existent post returns 500."""
     url = f"{BASE_URL}/posts/999"
     data = {"userId": 1, "title": "New title", "body": "New body"}
+
     response = requests.put(url, json=data)
     assert response.status_code == 500, f"Expected 500 but got {response.status_code}"
 
 
 def test_put_with_other_users_id():
-    """Test PUTting a post with a different userId than the original.
-    JSONPlaceholder allows this and returns 200 with the new userId — on a real API
-    this might be restricted to prevent users modifying each other's posts."""
+    """Test PUTting a post with a different userId."""
     url = f"{BASE_URL}/posts/1"
     data = {"userId": 2, "title": "New title", "body": "New body"}
+
     response = requests.put(url, json=data)
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
+
     assert int(post["userId"]) == 2
     assert post["id"] == 1
     assert post["title"] == "New title"
@@ -210,15 +213,16 @@ def test_put_with_other_users_id():
 
 
 def test_put_with_invalid_user_id():
-    """Test PUTting a post with a userId that doesn't correspond to any existing user.
-    JSONPlaceholder allows this and returns 200 — on a real API this should return 400
-    or 404 since the referenced user doesn't exist."""
+    """Test PUTting a post with a userId that doesn't exist."""
     url = f"{BASE_URL}/posts/1"
     data = {"userId": 999, "title": "New title", "body": "New body"}
+
     response = requests.put(url, json=data)
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
+
     assert int(post["userId"]) == 999
     assert post["id"] == 1
     assert post["title"] == "New title"
@@ -229,134 +233,159 @@ def test_put_with_invalid_user_id():
 
 
 def test_patching_post_title():
-    """Test that PATCH updates only the title field, leaving all other fields unchanged."""
+    """Test that PATCH updates only the title field."""
     url = f"{BASE_URL}/posts/2"
     data = {"title": "New title"}
+
     response = requests.patch(url, json=data)
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
+
     assert int(post["userId"]) == 1
     assert post["id"] == 2
     assert post["title"] == "New title"
-    # body should be unchanged since it was not included in the PATCH request
-    assert (
-        post["body"]
-        == "est rerum tempore vitae\nsequi sint nihil reprehenderit dolor beatae ea dolores neque\nfugiat blanditiis voluptate porro vel nihil molestiae ut reiciendis\nqui aperiam non debitis possimus qui neque nisi nulla"
+
+    expected_body = (
+        "est rerum tempore vitae\n"
+        "sequi sint nihil reprehenderit dolor beatae ea dolores neque\n"
+        "fugiat blanditiis voluptate porro vel nihil molestiae ut reiciendis\n"
+        "qui aperiam non debitis possimus qui neque nisi nulla"
     )
+    assert post["body"] == expected_body
 
 
 def test_patching_post_body():
-    """Test that PATCH updates only the body field, leaving all other fields unchanged."""
+    """Test that PATCH updates only the body field."""
     url = f"{BASE_URL}/posts/3"
     data = {"body": "New body"}
+
     response = requests.patch(url, json=data)
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
+
     assert int(post["userId"]) == 1
     assert post["id"] == 3
-    # title should be unchanged since it was not included in the PATCH request
-    assert (
-        post["title"] == "ea molestias quasi exercitationem repellat qui ipsa sit aut"
-    )
+
+    expected_title = "ea molestias quasi exercitationem repellat qui ipsa sit aut"
+    assert post["title"] == expected_title
     assert post["body"] == "New body"
 
 
 def test_patching_post_id_to_existing_post_id():
-    """Test PATCHing a post's id to an id that already belongs to another post.
-    JSONPlaceholder allows this and returns 200 — on a real API this should return 400
-    or 409 Conflict since duplicate IDs violate data integrity."""
+    """Test PATCHing a post's id to an existing id."""
     url = f"{BASE_URL}/posts/4"
     data = {"id": 5}
+
     response = requests.patch(url, json=data)
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
+
     assert int(post["userId"]) == 1
     assert post["id"] == 5
     assert post["title"] == "eum et est occaecati"
-    assert (
-        post["body"]
-        == "ullam et saepe reiciendis voluptatem adipisci\nsit amet autem assumenda provident rerum culpa\nquis hic commodi nesciunt rem tenetur doloremque ipsam iure\nquis sunt voluptatem rerum illo velit"
+
+    expected_body = (
+        "ullam et saepe reiciendis voluptatem adipisci\n"
+        "sit amet autem assumenda provident rerum culpa\n"
+        "quis hic commodi nesciunt rem tenetur doloremque ipsam iure\n"
+        "quis sunt voluptatem rerum illo velit"
     )
+    assert post["body"] == expected_body
 
 
 def test_patching_post_id_to_nonexistent_post_id():
-    """Test PATCHing a post's id to an id that doesn't belong to any existing post.
-    JSONPlaceholder allows this and returns 200 — on a real API the behaviour
-    would depend on whether IDs are system-generated or user-assignable."""
+    """Test PATCHing a post's id to a non-existent id."""
     url = f"{BASE_URL}/posts/4"
     data = {"id": 999}
+
     response = requests.patch(url, json=data)
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
+
     assert int(post["userId"]) == 1
     assert post["id"] == 999
     assert post["title"] == "eum et est occaecati"
-    assert (
-        post["body"]
-        == "ullam et saepe reiciendis voluptatem adipisci\nsit amet autem assumenda provident rerum culpa\nquis hic commodi nesciunt rem tenetur doloremque ipsam iure\nquis sunt voluptatem rerum illo velit"
+
+    expected_body = (
+        "ullam et saepe reiciendis voluptatem adipisci\n"
+        "sit amet autem assumenda provident rerum culpa\n"
+        "quis hic commodi nesciunt rem tenetur doloremque ipsam iure\n"
+        "quis sunt voluptatem rerum illo velit"
     )
+    assert post["body"] == expected_body
 
 
 def test_patching_user_id_to_existing_user_id():
-    """Test PATCHing a post's userId to an existing userId.
-    Note: the request body uses 'userID' (capital D) — JSONPlaceholder ignores
-    unrecognised fields, so the userId remains unchanged at 1.
-    This documents the API's behaviour when an incorrect field name is used."""
+    """Test PATCHing a post's userId with incorrect field name."""
     url = f"{BASE_URL}/posts/5"
-    data = {"userID": 2}  # note: incorrect field name — should be 'userId'
+    data = {"userID": 2}  # incorrect field name
+
     response = requests.patch(url, json=data)
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
-    assert int(post["userId"]) == 1  # userId unchanged due to incorrect field name
+
+    assert int(post["userId"]) == 1
     assert post["id"] == 5
     assert post["title"] == "nesciunt quas odio"
-    assert (
-        post["body"]
-        == "repudiandae veniam quaerat sunt sed\nalias aut fugiat sit autem sed est\nvoluptatem omnis possimus esse voluptatibus quis\nest aut tenetur dolor neque"
+
+    expected_body = (
+        "repudiandae veniam quaerat sunt sed\n"
+        "alias aut fugiat sit autem sed est\n"
+        "voluptatem omnis possimus esse voluptatibus quis\n"
+        "est aut tenetur dolor neque"
     )
+    assert post["body"] == expected_body
 
 
 def test_patching_user_id_to_nonexistent_user_id():
-    """Test PATCHing a post's userId to a non-existent userId.
-    Note: same as above — 'userID' (capital D) is not a recognised field,
-    so the userId remains unchanged. On a real API with correct field names,
-    patching to a non-existent userId should return 400 or 404."""
+    """Test PATCHing userId to non-existent userId with incorrect field name."""
     url = f"{BASE_URL}/posts/5"
-    data = {"userID": 999}  # note: incorrect field name — should be 'userId'
+    data = {"userID": 999}  # incorrect field name
+
     response = requests.patch(url, json=data)
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert "application/json" in response.headers["Content-Type"]
+
     post = response.json()
-    assert int(post["userId"]) == 1  # userId unchanged due to incorrect field name
+
+    assert int(post["userId"]) == 1
     assert post["id"] == 5
     assert post["title"] == "nesciunt quas odio"
-    assert (
-        post["body"]
-        == "repudiandae veniam quaerat sunt sed\nalias aut fugiat sit autem sed est\nvoluptatem omnis possimus esse voluptatibus quis\nest aut tenetur dolor neque"
+
+    expected_body = (
+        "repudiandae veniam quaerat sunt sed\n"
+        "alias aut fugiat sit autem sed est\n"
+        "voluptatem omnis possimus esse voluptatibus quis\n"
+        "est aut tenetur dolor neque"
     )
+    assert post["body"] == expected_body
 
 
 # DELETE tests
 
 
 def test_deleting_post():
-    """Test that DELETE returns 200 and an empty body, confirming the post was removed."""
+    """Test that DELETE returns 200 and an empty body."""
     url = f"{BASE_URL}/posts/4"
     response = requests.delete(url)
+
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert response.json() == {}
 
 
 def test_delete_non_existent_post():
-    """Negative test: deleting a non-existent post.
-    JSONPlaceholder returns 200 regardless of whether the resource exists,
-    since it doesn't actually persist any changes.
-    On a real API, this would typically return 404."""
+    """Negative test: deleting a non-existent post returns 200."""
     response = requests.delete(f"{BASE_URL}/posts/999")
+
     assert response.status_code == 200, f"Expected 200 but got {response.status_code}"
     assert response.json() == {}
