@@ -1,46 +1,85 @@
-# JSONPlaceholder API tests
+# JSONPlaceholder API Tests
 
-A test suite using the pytest and request libraries in Python to build a test suite against the JSONPlaceholder mock API (https://jsonplaceholder.typicode.com/).
+An automated API test suite built with Python, pytest, and requests, testing the JSONPlaceholder mock API (https://jsonplaceholder.typicode.com/).
 
-## Quick summary
+## Quick Summary
 
 - Language: Python (3.13+)
-- Test runner: pytest
-- Libraries used: requests
-- Tests: under /tests
-- Pytest configuration: pyproject.toml
+- Test runner: pytest + pytest-xdist
+- Libraries: requests
+- Tests: under `tests/`
+- pytest configuration: `pyproject.toml` (testpaths, parallel execution)
 
-## What's included
+## What's Included
 
-/tests:
-- test_users.py: testing the /users endpoint. Full CRUD coverage, validating status codes and JSON structure, as well as negative tests.
-- test_posts.py: testing the /posts endpoint: full CRUD coverage, validating status codes and JSON structure. Also includes validating the relationship between users and posts. Includes negative tests.
-- test_performance.py: testing that the performance time of crucial endpoints does not exceed 1.0 second.
-- test_security.py: testing that the API uses the HTTPS protocol, as well as the presence and values of security-related response headers.
+- `tests/`
+  - `test_users.py` — full CRUD coverage for `/users`, validating status codes, JSON structure, and field values. Includes negative tests and edge cases.
+  - `test_posts.py` — full CRUD coverage for `/posts`, including relationship testing between users and posts via nested URLs and query parameters. Includes negative tests and edge cases.
+  - `test_performance.py` — parametrised response time checks across key endpoints, asserting responses complete within 1.0 second.
+  - `test_security.py` — verifies HTTPS usage and checks for the presence and values of security-related response headers.
+- `pyproject.toml` — pytest configuration (testpaths and addopts including parallel execution with `-n auto`)
+- `requirements.txt` — project dependencies
 
-pyproject.toml: pytest configuration (testpaths and addopts).
-
-## Prerequisites 
+## Prerequisites
 
 - Python 3.13 or later
 - pip
-- Internet access to install dependencies
+- Internet access to reach the JSONPlaceholder API
 
 ## Installation
 
-1. Clone the repository: git clone https://github.com/livi514/jsonplaceholder-api-tests
-2. Create and activate a virtual environment (recommended): 
-python -m venv .venv
-Windows
-`..venv\Scripts\activate`
-macOS/Linux
-`source .venv/bin/activate`
+1. Clone the repository:
+   ```
+   git clone https://github.com/livi514/jsonplaceholder-api-tests.git
+   ```
 
-3. Install dependencies 
-`pip install -r requirements.txt`
+2. Create and activate a virtual environment:
+   ```
+   python -m venv .venv
+   ```
+   Windows:
+   ```
+   .venv\Scripts\activate
+   ```
+   macOS/Linux:
+   ```
+   source .venv/bin/activate
+   ```
 
-## Running tests 
+3. Install dependencies:
+   ```
+   pip install -r requirements.txt
+   ```
 
-Run the full test suite: `pytest`
-Run a single test: `pytest tests/test_users/test_get_list_of_users`
+## Running Tests
 
+Run the full suite:
+```
+pytest
+```
+
+Run a specific test file:
+```
+pytest tests/test_users.py
+```
+
+Run a single test:
+```
+pytest tests/test_users.py::test_get_list_of_users
+```
+
+Run with verbose output:
+```
+pytest -v
+```
+
+## Notes
+
+- Tests run in parallel by default (`-n auto` via `pyproject.toml`). If you experience issues, run with `-n 0` to disable parallelism.
+- JSONPlaceholder does not persist any changes — POST, PUT, PATCH, and DELETE operations are simulated. Some tests are skipped with explanations where the API's behaviour differs from a real production API.
+- Response time thresholds in `test_performance.py` assume a stable internet connection.
+
+## Troubleshooting
+
+- **Tests fail with connection errors** — check your internet connection, as the tests require access to `jsonplaceholder.typicode.com`.
+- **Unexpected status codes** — JSONPlaceholder occasionally returns unexpected responses (e.g. 500 for PUT to a non-existent resource). This is documented in the relevant tests.
