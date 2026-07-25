@@ -11,10 +11,11 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.13'
+          python-version: '3.12'
 
-      - name: Install linters
+      - name: Install dependencies
         run: |
+          pip install -r requirements.txt
           pip install black flake8 isort
 
       - name: Run Black
