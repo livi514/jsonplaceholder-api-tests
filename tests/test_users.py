@@ -77,9 +77,7 @@ def test_create_user():
         "company": {
             "name": "Some Business",
             "catchPhrase": "We do things",
-            "bs": (
-                "Nobody knows what we do but it is something"
-            ),
+            "bs": ("Nobody knows what we do but it is something"),
         },
     }
 
@@ -143,9 +141,7 @@ def test_put_replaces_user():
         "company": {
             "name": "Some Business",
             "catchPhrase": "We do things",
-            "bs": (
-                "Nobody knows what we do but it is something"
-            ),
+            "bs": ("Nobody knows what we do but it is something"),
         },
     }
 
@@ -186,9 +182,7 @@ def test_put_non_existent_user():
         "company": {
             "name": "Some Business",
             "catchPhrase": "We do things",
-            "bs": (
-                "Nobody knows what we do but it is something"
-            ),
+            "bs": ("Nobody knows what we do but it is something"),
         },
     }
 
