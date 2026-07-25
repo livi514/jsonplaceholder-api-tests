@@ -1,5 +1,7 @@
 # JSONPlaceholder API Tests
 
+![API Tests](https://github.com/livi514/jsonplaceholder-api-tests/actions/workflows/tests.yml/badge.svg)
+
 An automated API test suite built with Python, pytest, and requests, testing the JSONPlaceholder mock API (https://jsonplaceholder.typicode.com/).
 
 ## Quick Summary
