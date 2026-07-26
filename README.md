@@ -1,8 +1,13 @@
 # JSONPlaceholder API Tests
 
-![API Tests](https://github.com/livi514/jsonplaceholder-api-tests/actions/workflows/tests.yml/badge.svg)
-
 An automated API test suite built with Python, pytest, and requests, testing the JSONPlaceholder mock API (https://jsonplaceholder.typicode.com/).
+
+## CI
+
+Tests and linting run automatically on every push via GitHub Actions.
+
+![API Tests](https://github.com/livi514/jsonplaceholder-api-tests/actions/workflows/tests.yml/badge.svg)
+![Lint](https://github.com/livi514/jsonplaceholder-api-tests/actions/workflows/lint.yml/badge.svg)
 
 ## Quick Summary
 
