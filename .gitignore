@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 pyvenv.cfg
 Scripts/
+report.html
