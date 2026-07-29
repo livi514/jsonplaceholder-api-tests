@@ -4,10 +4,9 @@ An automated API test suite built with Python, pytest, and requests, testing the
 
 ## CI
 
-Tests and linting run automatically on every push via GitHub Actions.
+Linting and tests run automatically on every push and pull request via GitHub Actions. Tests only run once linting passes, and run across Ubuntu, Windows, and macOS to catch OS-specific issues.
 
-![API Tests](https://github.com/livi514/jsonplaceholder-api-tests/actions/workflows/tests.yml/badge.svg)
-![Lint](https://github.com/livi514/jsonplaceholder-api-tests/actions/workflows/lint.yml/badge.svg)
+![Lint and Test](https://github.com/livi514/jsonplaceholder-api-tests/actions/workflows/lint_and_test.yml/badge.svg)
 
 ## Quick Summary
 
@@ -24,6 +23,7 @@ Tests and linting run automatically on every push via GitHub Actions.
   - `test_posts.py` — full CRUD coverage for `/posts`, including relationship testing between users and posts via nested URLs and query parameters. Includes negative tests and edge cases.
   - `test_performance.py` — parametrised response time checks across key endpoints, asserting responses complete within 1.0 second.
   - `test_security.py` — verifies HTTPS usage and checks for the presence and values of security-related response headers.
+- `.github/workflows/` — GitHub Actions workflow for CI (linting and cross-platform testing)
 - `pyproject.toml` — pytest configuration (testpaths and addopts including parallel execution with `-n auto`)
 - `requirements.txt` — project dependencies
 
