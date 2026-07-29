@@ -21,7 +21,7 @@ Linting and tests run automatically on every push and pull request via GitHub Ac
 - `tests/`
   - `test_users.py` — full CRUD coverage for `/users`, validating status codes, JSON structure, and field values. Includes negative tests and edge cases.
   - `test_posts.py` — full CRUD coverage for `/posts`, including relationship testing between users and posts via nested URLs and query parameters. Includes negative tests and edge cases.
-  - `test_performance.py` — parametrised response time checks across key endpoints, asserting responses complete within 1.0 second.
+  - `test_performance.py` — parametrised response time checks across key endpoints, asserting responses complete within 1.5 seconds.
   - `test_security.py` — verifies HTTPS usage and checks for the presence and values of security-related response headers.
 - `.github/workflows/` — GitHub Actions workflow for CI (linting and cross-platform testing)
 - `pyproject.toml` — pytest configuration (testpaths and addopts including parallel execution with `-n auto`)
