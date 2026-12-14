@@ -164,7 +164,7 @@ def test_put_replaces_user():
 
 
 def test_put_non_existent_user():
-    """Negative test: PUTting to a non-existent user returns 500."""
+    """Negative test: PUTting to a non-existent user returns 404."""
     url = f"{BASE_URL}/users/999"
     data = {
         "name": "Jane Doe",
@@ -187,7 +187,7 @@ def test_put_non_existent_user():
     }
 
     response = requests.put(url, json=data)
-    assert response.status_code == 500, f"Expected 500 but got {response.status_code}"
+    assert response.status_code == 404, f"Expected 404 but got {response.status_code}"
 
 
 # PATCH tests

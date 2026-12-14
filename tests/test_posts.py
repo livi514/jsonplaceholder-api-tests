@@ -187,12 +187,12 @@ def test_put_replaces_post():
 
 
 def test_put_non_existent_post():
-    """Negative test: PUT to non-existent post returns 500."""
+    """Negative test: PUT to non-existent post returns 404."""
     url = f"{BASE_URL}/posts/999"
     data = {"userId": 1, "title": "New title", "body": "New body"}
 
     response = requests.put(url, json=data)
-    assert response.status_code == 500, f"Expected 500 but got {response.status_code}"
+    assert response.status_code == 404, f"Expected 404 but got {response.status_code}"
 
 
 def test_put_with_other_users_id():
